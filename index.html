@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>婚禮賓客報到系統</title>
+  <style>
+    :root {
+      --bg-cream: #F7F3EE;       /* 燕麥奶底色 */
+      --card-bg: #FFFDFB;        /* 柔白卡片 */
+      --milk-tea: #C8A98E;       /* 經典奶茶主色 */
+      --milk-tea-dark: #A68468;  /* 焦糖深奶茶 */
+      --text-main: #4A3F35;      /* 烘焙咖啡深棕文字 */
+      --text-muted: #8C7A6B;     /* 淺拿鐵輔助文字 */
+      --border-color: #E6DDD3;   /* 拿鐵拉花邊框 */
+      --success-bg: #EFECE6;
+    }
+
+    * { box-sizing: border-box; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: 0 10px 30px rgba(166, 132, 104, 0.12);
+      border: 1px solid var(--border-color);
+    }
+
+    .admin-container {
+      max-width: 760px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--text-main);
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    /* 方別選擇按鈕 */
+    .side-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .side-btn {
+      padding: 14px;
+      border: 1.5px solid var(--border-color);
+      background: transparent;
+      border-radius: 12px;
+      font-size: 1rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-weight: 500;
+    }
+
+    .side-btn.active {
+      background: var(--milk-tea);
+      border-color: var(--milk-tea);
+      color: #FFF;
+      box-shadow: 0 4px 12px rgba(200, 169, 142, 0.35);
+    }
+
+    /* 下拉選單與搜尋 */
+    .form-group { margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      background-color: #FFF;
+      font-size: 1rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--milk-tea-dark);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--milk-tea-dark);
+      color: #FFF;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+
+    .submit-btn:hover { background: #8F6F55; }
+    .submit-btn:disabled { background: #D8CFC6; cursor: not-allowed; }
+
+    /* 彈出視窗 (Modal) 顯示桌號 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 63, 53, 0.5);
+      backdrop-filter: blur(3px);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      padding: 36px 28px;
+      border-radius: 24px;
+      text-align: center;
+      max-width: 360px;
+      width: 100%;
+      border: 2px solid var(--milk-tea);
+      animation: popUp 0.3s ease;
+    }
+
+    @keyframes popUp {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .table-badge {
+      display: inline-block;
+      margin: 16px 0;
+      padding: 14px 28px;
+      background: var(--bg-cream);
+      border: 1.5px dashed var(--milk-tea-dark);
+      border-radius: 14px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--milk-tea-dark);
+    }
+
+    /* 後台管理樣式 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-box {
+      background: var(--bg-cream);
+      padding: 14px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--milk-tea-dark); }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    th { color: var(--text-muted); font-weight: 600; }
+    .tag-done { background: #E3ECE1; color: #3D6637; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; }
+    .tag-wait { background: #F5E6E4; color: #9E473D; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; }
+
+    .loading-text { text-align: center; color: var(--text-muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- 賓客報到介面 -->
+  <div id="guestView" class="container">
+    <h1>WEDDING CHECK-IN</h1>
+    <div class="subtitle">歡迎蒞臨育昇跟婉逸的婚禮，請完成報到以利查詢座位呦</div>
+
+    <div id="loadingMsg" class="loading-text">正在載入賓客名單...</div>
+
+    <div id="checkinForm" style="display: none;">
+      <label>1. 請選擇賓客方別</label>
+      <div class="side-selector">
+        <button type="button" class="side-btn active" onclick="selectSide('男方', this)">男方賓客</button>
+        <button type="button" class="side-btn" onclick="selectSide('女方', this)">女方賓客</button>
+      </div>
+
+      <div class="form-group">
+        <label>2. 搜尋或選擇您的姓名</label>
+        <input type="text" id="searchInput" placeholder="輸入關鍵字快速篩選姓名..." onkeyup="filterGuests()" style="margin-bottom: 10px;">
+        <select id="guestSelect">
+          <option value="">-- 請點選您的姓名 --</option>
+        </select>
+      </div>
+
+      <button type="button" id="submitBtn" class="submit-btn" onclick="submitCheckin()">確認報到</button>
+    </div>
+  </div>
+
+  <!-- 管理者後台介面 (?admin=1) -->
+  <div id="adminView" class="container admin-container" style="display: none;">
+    <h1>婚禮報到即時監控後台</h1>
+    <div class="subtitle">
+      <button onclick="fetchGuests()" style="background:var(--milk-tea); color:#fff; border:none; padding:6px 14px; border-radius:8px; cursor:pointer;">↻ 立即重新整理</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">總邀請組數</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statChecked">0</div>
+        <div class="stat-label">已報到組數</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statRate">0%</div>
+        <div class="stat-label">目前報到率</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 12px; display: flex; gap: 8px;">
+      <select id="adminFilter" onchange="renderAdminTable()" style="padding: 8px; font-size: 0.9rem;">
+        <option value="ALL">顯示全部賓客</option>
+        <option value="未報到">僅顯示「未報到」</option>
+        <option value="已報到">僅顯示「已報到」</option>
+      </select>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>方別</th>
+            <th>姓名</th>
+            <th>桌號</th>
+            <th>人數</th>
+            <th>狀態</th>
+            <th>報到時間</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 報到成功顯示桌號視窗 -->
+  <div id="resultModal" class="modal-overlay">
+    <div class="modal-card">
+      <div style="font-size: 2.4rem; margin-bottom: 8px;">🥂</div>
+      <h2 id="modalTitle" style="margin: 0; font-size: 1.3rem;">報到成功！</h2>
+      <p id="modalGuestInfo" style="color: var(--text-muted); margin: 8px 0 0;">歡迎您的到來</p>
+      <div class="table-badge" id="modalTableNum">第 1 桌</div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">請截圖此畫面，方便入席時查看桌次</p>
+      <button class="submit-btn" onclick="closeModal()">完成</button>
+    </div>
+  </div>
+
+  <script>
+    // ★★★ 請將下方網址替換為您的 Google Apps Script 部署網址 ★★★
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbys5ojE0cHTeKvs5s4JTRiQYZYztsQ3NDd-cUZMp4yRymO62MZVQrSWj8n8kPANCTO-4Q/exec';
+
+    let allGuests = [];
+    let currentSide = '男方';
+    const isAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
+
+    window.onload = () => {
+      if (isAdmin) {
+        document.getElementById('guestView').style.display = 'none';
+        document.getElementById('adminView').style.display = 'block';
+        fetchGuests();
+        // 後台每 30 秒自動更新一次資料
+        setInterval(fetchGuests, 30000);
+      } else {
+        fetchGuests();
+      }
+    };
+
+    // 讀取 Google Sheets 名單
+    async function fetchGuests() {
+      try {
+        const res = await fetch(GAS_URL);
+        const json = await res.json();
+        if (json.status === 'success') {
+          allGuests = json.data;
+          if (isAdmin) {
+            renderAdminTable();
+          } else {
+            document.getElementById('loadingMsg').style.display = 'none';
+            document.getElementById('checkinForm').style.display = 'block';
+            filterGuests();
+          }
+        }
+      } catch (err) {
+        alert('讀取名單失敗，請確認網路連線或 GAS 網址設定。');
+      }
+    }
+
+    // 切換男方 / 女方
+    function selectSide(side, btnElement) {
+      currentSide = side;
+      document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+      btnElement.classList.add('active');
+      document.getElementById('searchInput').value = '';
+      filterGuests();
+    }
+
+    // 篩選下拉選單名單
+    function filterGuests() {
+      const keyword = document.getElementById('searchInput').value.trim();
+      const select = document.getElementById('guestSelect');
+      select.innerHTML = '<option value="">-- 請點選您的姓名 --</option>';
+
+      const filtered = allGuests.filter(g => 
+        g.side === currentSide && (keyword === '' || g.name.includes(keyword))
+      );
+
+      filtered.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.row;
+        opt.textContent = g.status === '已報到' ? `${g.name} (已報到)` : g.name;
+        select.appendChild(opt);
+      });
+    }
+
+    // 送出報到
+    async function submitCheckin() {
+      const selectedRow = document.getElementById('guestSelect').value;
+      if (!selectedRow) {
+        alert('請先從下拉選單中選擇您的姓名！');
+        return;
+      }
+
+      const guest = allGuests.find(g => g.row == selectedRow);
+      
+      // 若已報到過，直接顯示桌號提示，避免重複覆寫時間
+      if (guest && guest.status === '已報到') {
+        showModal(guest.name, guest.table, guest.count, true);
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '報到處理中...';
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({ row: Number(selectedRow) })
+        });
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          guest.status = '已報到';
+          filterGuests();
+          showModal(result.name, result.table, result.count, false);
+        } else {
+          alert('報到發生錯誤：' + result.message);
+        }
+      } catch (err) {
+        alert('網路連線異常，請再試一次。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '確認報到';
+      }
+    }
+
+    // 顯示桌號視窗
+    function showModal(name, table, count, isDuplicate) {
+      document.getElementById('modalTitle').textContent = isDuplicate ? '您已完成過報到囉！' : '報到成功！';
+      document.getElementById('modalGuestInfo').textContent = `${name} 貴賓（預計 ${count} 位），您的桌次為：`;
+      document.getElementById('modalTableNum').textContent = table;
+      document.getElementById('resultModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('resultModal').style.display = 'none';
+    }
+
+    // 渲染管理者後台表格與統計
+    function renderAdminTable() {
+      const filterStatus = document.getElementById('adminFilter').value;
+      const total = allGuests.length;
+      const checked = allGuests.filter(g => g.status === '已報到').length;
+      const rate = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statChecked').textContent = checked;
+      document.getElementById('statRate').textContent = `${rate}%`;
+
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = '';
+
+      allGuests
+        .filter(g => filterStatus === 'ALL' || g.status === filterStatus)
+        .forEach(g => {
+          const tr = document.createElement('tr');
+          const statusBadge = g.status === '已報到' 
+            ? `<span class="tag-done">已報到</span>` 
+            : `<span class="tag-wait">未報到</span>`;
+          
+          tr.innerHTML = `
+            <td>${g.side}</td>
+            <td><strong>${g.name}</strong></td>
+            <td>${g.table}</td>
+            <td>${g.count}</td>
+            <td>${statusBadge}</td>
+            <td style="color:var(--text-muted); font-size:0.8rem;">${g.time || '-'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+  </script>
+</body>
+</html>
