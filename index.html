@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>育昇 & 婉逸 婚禮報到座位查詢</title>
+  <title>育昇 & 婉逸 婚禮賓客報到</title>
   <style>
     :root {
       --bg-cream: #F7F3EE;       /* 燕麥奶底色 */
@@ -13,7 +13,6 @@
       --text-main: #4A3F35;      /* 烘焙咖啡深棕文字 */
       --text-muted: #8C7A6B;     /* 淺拿鐵輔助文字 */
       --border-color: #E6DDD3;   /* 拿鐵拉花邊框 */
-      --readonly-bg: #F3EDE6;    /* 唯讀欄位底色 */
     }
 
     * { box-sizing: border-box; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
@@ -46,7 +45,7 @@
     .subtitle {
       text-align: center;
       font-size: 0.95rem;
-      line-height: 1.5;
+      line-height: 1.6;
       color: var(--text-main);
       font-weight: 500;
       margin-top: 0;
@@ -79,14 +78,7 @@
       box-shadow: 0 4px 12px rgba(200, 169, 142, 0.35);
     }
 
-    .form-group { margin-bottom: 18px; }
-    
-    .count-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
+    .form-group { margin-bottom: 20px; }
 
     label {
       display: block;
@@ -95,7 +87,7 @@
       margin-bottom: 8px;
     }
 
-    select, input[type="text"], input[type="number"] {
+    select {
       width: 100%;
       padding: 14px;
       border-radius: 12px;
@@ -107,21 +99,14 @@
       transition: border-color 0.2s;
     }
 
-    input[readonly] {
-      background-color: var(--readonly-bg);
-      color: var(--text-muted);
-      cursor: default;
-      text-align: center;
-      font-weight: 600;
-    }
-
-    select:focus, input[type="number"]:focus {
+    select:focus {
       border-color: var(--milk-tea-dark);
     }
 
     .submit-btn {
       width: 100%;
       padding: 15px;
+      margin-top: 4px;
       background: var(--milk-tea-dark);
       color: #FFF;
       border: none;
@@ -202,9 +187,12 @@
 </head>
 <body>
 
-  <!-- 賓客報到介面（直接顯示，無獨立載入等待頁） -->
+  <!-- 賓客報到介面 -->
   <div id="guestView" class="container">
-    <div class="subtitle">✨歡迎來到育昇跟婉逸的婚禮<br>請完成報到以利查詢座位呦✨</div>
+    <div class="subtitle">
+      ✨歡迎來到育昇跟婉逸的婚禮<br>
+      請完成報到以利查詢座位呦✨
+    </div>
 
     <div id="checkinForm">
       <label>1. 請選擇賓客方別</label>
@@ -220,26 +208,20 @@
         </select>
       </div>
 
-      <div class="count-grid">
-        <div>
-          <label>3. 賓客人數</label>
-          <input type="text" id="expectedCountDisplay" value="-" readonly>
-        </div>
-        <div>
-          <label>4. 報到人數 (含小孩)</label>
-          <select id="actualCountSelect">
-            <option value="1">1 位</option>
-            <option value="2">2 位</option>
-            <option value="3">3 位</option>
-            <option value="4">4 位</option>
-            <option value="5">5 位</option>
-            <option value="6">6 位</option>
-            <option value="7">7 位</option>
-            <option value="8">8 位</option>
-            <option value="9">9 位</option>
-            <option value="10">10 位</option>
-          </select>
-        </div>
+      <div class="form-group">
+        <label>3. 報到人數 (含小孩)</label>
+        <select id="actualCountSelect">
+          <option value="1">1 位</option>
+          <option value="2">2 位</option>
+          <option value="3">3 位</option>
+          <option value="4">4 位</option>
+          <option value="5">5 位</option>
+          <option value="6">6 位</option>
+          <option value="7">7 位</option>
+          <option value="8">8 位</option>
+          <option value="9">9 位</option>
+          <option value="10">10 位</option>
+        </select>
       </div>
 
       <button type="button" id="submitBtn" class="submit-btn" onclick="submitCheckin()">確認報到</button>
@@ -301,7 +283,7 @@
     <div class="modal-card">
       <div style="font-size: 2.4rem; margin-bottom: 8px;">🥂</div>
       <h2 id="modalTitle" style="margin: 0; font-size: 1.3rem;">報到成功！</h2>
-      <p id="modalGuestInfo" style="color: var(--text-muted); margin: 8px 0 0;">歡迎您的到來</p>
+      <p id="modalGuestInfo" style="color: var(--text-muted); margin: 10px 0 0;">歡迎您的到來</p>
       <div class="table-badge" id="modalTableNum">第 1 桌</div>
       <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">請截圖此畫面，方便入席時查看桌次</p>
       <button class="submit-btn" onclick="closeModal()">完成</button>
@@ -356,7 +338,7 @@
     function filterGuests() {
       const select = document.getElementById('guestSelect');
       select.innerHTML = '<option value="">-- 請點選您的姓名 --</option>';
-      document.getElementById('expectedCountDisplay').value = '-';
+      document.getElementById('actualCountSelect').value = '1';
 
       const filtered = allGuests.filter(g => g.side === currentSide);
 
@@ -368,21 +350,18 @@
       });
     }
 
-    // 選擇姓名後，自動帶入「預帶賓客人數」並預設「報到人數」
+    // 點選完姓名後，自動跳出預帶人數並開放修改
     function onGuestChange() {
       const selectedRow = document.getElementById('guestSelect').value;
-      const expectedInput = document.getElementById('expectedCountDisplay');
       const actualSelect = document.getElementById('actualCountSelect');
 
       if (!selectedRow) {
-        expectedInput.value = '-';
+        actualSelect.value = '1';
         return;
       }
 
       const guest = allGuests.find(g => g.row == selectedRow);
       if (guest) {
-        expectedInput.value = `${guest.expectedCount} 位`;
-        // 若已報到過則顯示實際報到人數，否則預設等於預帶人數
         const defaultCount = guest.actualCount || guest.expectedCount || 1;
         actualSelect.value = defaultCount <= 10 ? defaultCount : 10;
       }
@@ -399,7 +378,7 @@
       const actualCount = Number(document.getElementById('actualCountSelect').value);
 
       if (guest && guest.status === '已報到') {
-        showModal(guest.name, guest.table, guest.actualCount || actualCount, true);
+        showModal(guest.name, guest.table, true);
         return;
       }
 
@@ -421,7 +400,7 @@
           guest.status = '已報到';
           guest.actualCount = actualCount;
           filterGuests();
-          showModal(result.name, result.table, result.actualCount, false);
+          showModal(result.name, result.table, false);
         } else {
           alert('報到發生錯誤：' + result.message);
         }
@@ -433,9 +412,10 @@
       }
     }
 
-    function showModal(name, table, count, isDuplicate) {
+    // 顯示桌號視窗（移除人數，改為「姓名 好友，您的桌次為：」）
+    function showModal(name, table, isDuplicate) {
       document.getElementById('modalTitle').textContent = isDuplicate ? '您已完成過報到囉！' : '報到成功！';
-      document.getElementById('modalGuestInfo').textContent = `${name} 貴賓（報到 ${count} 位），您的桌次為：`;
+      document.getElementById('modalGuestInfo').textContent = `${name} 好，您的桌次為：`;
       document.getElementById('modalTableNum').textContent = table;
       document.getElementById('resultModal').style.display = 'flex';
     }
