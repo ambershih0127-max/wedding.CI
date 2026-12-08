@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2027.01.23報到座位查詢</title>
+  <title>育昇 & 婉逸 婚禮賓客報到</title>
   <style>
     :root {
       --bg-cream: #F7F3EE;       /* 燕麥奶底色 */
@@ -13,7 +13,7 @@
       --text-main: #4A3F35;      /* 烘焙咖啡深棕文字 */
       --text-muted: #8C7A6B;     /* 淺拿鐵輔助文字 */
       --border-color: #E6DDD3;   /* 拿鐵拉花邊框 */
-      --success-bg: #EFECE6;
+      --readonly-bg: #F3EDE6;    /* 唯讀欄位底色 */
     }
 
     * { box-sizing: border-box; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
@@ -40,27 +40,19 @@
     }
 
     .admin-container {
-      max-width: 760px;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: 2px;
-      color: var(--text-main);
-      margin-top: 0;
-      margin-bottom: 8px;
+      max-width: 820px;
     }
 
     .subtitle {
       text-align: center;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      margin-bottom: 28px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      font-weight: 500;
+      margin-top: 0;
+      margin-bottom: 26px;
     }
 
-    /* 方別選擇按鈕 */
     .side-selector {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -87,8 +79,15 @@
       box-shadow: 0 4px 12px rgba(200, 169, 142, 0.35);
     }
 
-    /* 下拉選單與搜尋 */
-    .form-group { margin-bottom: 20px; }
+    .form-group { margin-bottom: 18px; }
+    
+    .count-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
     label {
       display: block;
       font-size: 0.85rem;
@@ -96,7 +95,7 @@
       margin-bottom: 8px;
     }
 
-    select, input[type="text"] {
+    select, input[type="text"], input[type="number"] {
       width: 100%;
       padding: 14px;
       border-radius: 12px;
@@ -108,7 +107,15 @@
       transition: border-color 0.2s;
     }
 
-    select:focus, input[type="text"]:focus {
+    input[readonly] {
+      background-color: var(--readonly-bg);
+      color: var(--text-muted);
+      cursor: default;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    select:focus, input[type="number"]:focus {
       border-color: var(--milk-tea-dark);
     }
 
@@ -191,20 +198,15 @@
     th { color: var(--text-muted); font-weight: 600; }
     .tag-done { background: #E3ECE1; color: #3D6637; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; }
     .tag-wait { background: #F5E6E4; color: #9E473D; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; }
-
-    .loading-text { text-align: center; color: var(--text-muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
 
-  <!-- 賓客報到介面 -->
+  <!-- 賓客報到介面（直接顯示，無獨立載入等待頁） -->
   <div id="guestView" class="container">
-    <h1></h1>
     <div class="subtitle">歡迎蒞臨育昇跟婉逸的婚禮，請完成報到以利查詢座位呦</div>
 
-    <div id="loadingMsg" class="loading-text">正在載入賓客名單...</div>
-
-    <div id="checkinForm" style="display: none;">
+    <div id="checkinForm">
       <label>1. 請選擇賓客方別</label>
       <div class="side-selector">
         <button type="button" class="side-btn active" onclick="selectSide('男方', this)">男方賓客</button>
@@ -212,11 +214,32 @@
       </div>
 
       <div class="form-group">
-        <label>2. 搜尋或選擇您的姓名</label>
-        <input type="text" id="searchInput" placeholder="輸入關鍵字快速篩選姓名..." onkeyup="filterGuests()" style="margin-bottom: 10px;">
-        <select id="guestSelect">
-          <option value="">-- 請點選您的姓名 --</option>
+        <label>2. 請選擇您的姓名</label>
+        <select id="guestSelect" onchange="onGuestChange()" disabled>
+          <option value="">名單載入中...</option>
         </select>
+      </div>
+
+      <div class="count-grid">
+        <div>
+          <label>3. 預帶賓客人數</label>
+          <input type="text" id="expectedCountDisplay" value="-" readonly>
+        </div>
+        <div>
+          <label>4. 報到人數 (含小孩)</label>
+          <select id="actualCountSelect">
+            <option value="1">1 位</option>
+            <option value="2">2 位</option>
+            <option value="3">3 位</option>
+            <option value="4">4 位</option>
+            <option value="5">5 位</option>
+            <option value="6">6 位</option>
+            <option value="7">7 位</option>
+            <option value="8">8 位</option>
+            <option value="9">9 位</option>
+            <option value="10">10 位</option>
+          </select>
+        </div>
       </div>
 
       <button type="button" id="submitBtn" class="submit-btn" onclick="submitCheckin()">確認報到</button>
@@ -225,9 +248,11 @@
 
   <!-- 管理者後台介面 (?admin=1) -->
   <div id="adminView" class="container admin-container" style="display: none;">
-    <h1>婚禮報到即時監控後台</h1>
-    <div class="subtitle">
-      <button onclick="fetchGuests()" style="background:var(--milk-tea); color:#fff; border:none; padding:6px 14px; border-radius:8px; cursor:pointer;">↻ 立即重新整理</button>
+    <div class="subtitle" style="font-size: 1.2rem; font-weight: 600;">
+      婚禮報到即時監控後台
+      <div style="margin-top: 10px;">
+        <button onclick="fetchGuests()" style="background:var(--milk-tea); color:#fff; border:none; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:0.85rem;">↻ 立即重新整理</button>
+      </div>
     </div>
 
     <div class="stats-grid">
@@ -240,13 +265,13 @@
         <div class="stat-label">已報到組數</div>
       </div>
       <div class="stat-box">
-        <div class="stat-num" id="statRate">0%</div>
-        <div class="stat-label">目前報到率</div>
+        <div class="stat-num" id="statHeadcount">0 / 0</div>
+        <div class="stat-label">實到 / 預計總人數</div>
       </div>
     </div>
 
-    <div style="margin-bottom: 12px; display: flex; gap: 8px;">
-      <select id="adminFilter" onchange="renderAdminTable()" style="padding: 8px; font-size: 0.9rem;">
+    <div style="margin-bottom: 12px;">
+      <select id="adminFilter" onchange="renderAdminTable()" style="padding: 8px; font-size: 0.9rem; width: auto;">
         <option value="ALL">顯示全部賓客</option>
         <option value="未報到">僅顯示「未報到」</option>
         <option value="已報到">僅顯示「已報到」</option>
@@ -260,7 +285,8 @@
             <th>方別</th>
             <th>姓名</th>
             <th>桌號</th>
-            <th>人數</th>
+            <th>預帶人數</th>
+            <th>報到人數</th>
             <th>狀態</th>
             <th>報到時間</th>
           </tr>
@@ -284,7 +310,7 @@
 
   <script>
     // ★★★ 請將下方網址替換為您的 Google Apps Script 部署網址 ★★★
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbys5ojE0cHTeKvs5s4JTRiQYZYztsQ3NDd-cUZMp4yRymO62MZVQrSWj8n8kPANCTO-4Q/exec';
+    const GAS_URL = '您的_GOOGLE_APPS_SCRIPT_網頁應用程式網址';
 
     let allGuests = [];
     let currentSide = '男方';
@@ -295,14 +321,12 @@
         document.getElementById('guestView').style.display = 'none';
         document.getElementById('adminView').style.display = 'block';
         fetchGuests();
-        // 後台每 30 秒自動更新一次資料
         setInterval(fetchGuests, 30000);
       } else {
         fetchGuests();
       }
     };
 
-    // 讀取 Google Sheets 名單
     async function fetchGuests() {
       try {
         const res = await fetch(GAS_URL);
@@ -312,8 +336,8 @@
           if (isAdmin) {
             renderAdminTable();
           } else {
-            document.getElementById('loadingMsg').style.display = 'none';
-            document.getElementById('checkinForm').style.display = 'block';
+            const select = document.getElementById('guestSelect');
+            select.disabled = false;
             filterGuests();
           }
         }
@@ -322,24 +346,19 @@
       }
     }
 
-    // 切換男方 / 女方
     function selectSide(side, btnElement) {
       currentSide = side;
       document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
       btnElement.classList.add('active');
-      document.getElementById('searchInput').value = '';
       filterGuests();
     }
 
-    // 篩選下拉選單名單
     function filterGuests() {
-      const keyword = document.getElementById('searchInput').value.trim();
       const select = document.getElementById('guestSelect');
       select.innerHTML = '<option value="">-- 請點選您的姓名 --</option>';
+      document.getElementById('expectedCountDisplay').value = '-';
 
-      const filtered = allGuests.filter(g => 
-        g.side === currentSide && (keyword === '' || g.name.includes(keyword))
-      );
+      const filtered = allGuests.filter(g => g.side === currentSide);
 
       filtered.forEach(g => {
         const opt = document.createElement('option');
@@ -349,7 +368,26 @@
       });
     }
 
-    // 送出報到
+    // 選擇姓名後，自動帶入「預帶賓客人數」並預設「報到人數」
+    function onGuestChange() {
+      const selectedRow = document.getElementById('guestSelect').value;
+      const expectedInput = document.getElementById('expectedCountDisplay');
+      const actualSelect = document.getElementById('actualCountSelect');
+
+      if (!selectedRow) {
+        expectedInput.value = '-';
+        return;
+      }
+
+      const guest = allGuests.find(g => g.row == selectedRow);
+      if (guest) {
+        expectedInput.value = `${guest.expectedCount} 位`;
+        // 若已報到過則顯示實際報到人數，否則預設等於預帶人數
+        const defaultCount = guest.actualCount || guest.expectedCount || 1;
+        actualSelect.value = defaultCount <= 10 ? defaultCount : 10;
+      }
+    }
+
     async function submitCheckin() {
       const selectedRow = document.getElementById('guestSelect').value;
       if (!selectedRow) {
@@ -358,10 +396,10 @@
       }
 
       const guest = allGuests.find(g => g.row == selectedRow);
-      
-      // 若已報到過，直接顯示桌號提示，避免重複覆寫時間
+      const actualCount = Number(document.getElementById('actualCountSelect').value);
+
       if (guest && guest.status === '已報到') {
-        showModal(guest.name, guest.table, guest.count, true);
+        showModal(guest.name, guest.table, guest.actualCount || actualCount, true);
         return;
       }
 
@@ -372,14 +410,18 @@
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
-          body: JSON.stringify({ row: Number(selectedRow) })
+          body: JSON.stringify({ 
+            row: Number(selectedRow),
+            actualCount: actualCount
+          })
         });
         const result = await res.json();
 
         if (result.status === 'success') {
           guest.status = '已報到';
+          guest.actualCount = actualCount;
           filterGuests();
-          showModal(result.name, result.table, result.count, false);
+          showModal(result.name, result.table, result.actualCount, false);
         } else {
           alert('報到發生錯誤：' + result.message);
         }
@@ -391,10 +433,9 @@
       }
     }
 
-    // 顯示桌號視窗
     function showModal(name, table, count, isDuplicate) {
       document.getElementById('modalTitle').textContent = isDuplicate ? '您已完成過報到囉！' : '報到成功！';
-      document.getElementById('modalGuestInfo').textContent = `${name} 貴賓（預計 ${count} 位），您的桌次為：`;
+      document.getElementById('modalGuestInfo').textContent = `${name} 貴賓（報到 ${count} 位），您的桌次為：`;
       document.getElementById('modalTableNum').textContent = table;
       document.getElementById('resultModal').style.display = 'flex';
     }
@@ -403,16 +444,17 @@
       document.getElementById('resultModal').style.display = 'none';
     }
 
-    // 渲染管理者後台表格與統計
     function renderAdminTable() {
       const filterStatus = document.getElementById('adminFilter').value;
       const total = allGuests.length;
-      const checked = allGuests.filter(g => g.status === '已報到').length;
-      const rate = total === 0 ? 0 : Math.round((checked / total) * 100);
+      const checkedGuests = allGuests.filter(g => g.status === '已報到');
+      
+      const totalExpected = allGuests.reduce((sum, g) => sum + Number(g.expectedCount || 0), 0);
+      const totalActual = checkedGuests.reduce((sum, g) => sum + Number(g.actualCount || g.expectedCount || 0), 0);
 
       document.getElementById('statTotal').textContent = total;
-      document.getElementById('statChecked').textContent = checked;
-      document.getElementById('statRate').textContent = `${rate}%`;
+      document.getElementById('statChecked').textContent = checkedGuests.length;
+      document.getElementById('statHeadcount').textContent = `${totalActual} / ${totalExpected}`;
 
       const tbody = document.getElementById('adminTableBody');
       tbody.innerHTML = '';
@@ -429,7 +471,8 @@
             <td>${g.side}</td>
             <td><strong>${g.name}</strong></td>
             <td>${g.table}</td>
-            <td>${g.count}</td>
+            <td>${g.expectedCount} 位</td>
+            <td>${g.actualCount ? g.actualCount + ' 位' : '-'}</td>
             <td>${statusBadge}</td>
             <td style="color:var(--text-muted); font-size:0.8rem;">${g.time || '-'}</td>
           `;
