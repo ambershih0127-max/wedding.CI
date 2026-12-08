@@ -190,8 +190,8 @@
   <!-- 賓客報到介面 -->
   <div id="guestView" class="container">
     <div class="subtitle">
-      歡迎來到育昇跟婉逸的婚禮<br>
-      請完成報到以利查詢座位呦
+      ✨歡迎來到育昇跟婉逸的婚禮<br>
+      請完成報到以利查詢座位呦✨
     </div>
 
     <div id="checkinForm">
@@ -414,7 +414,7 @@
 
     // 顯示桌號視窗（移除人數，改為「姓名 好友，您的桌次為：」）
     function showModal(name, table, isDuplicate) {
-      document.getElementById('modalTitle').textContent = isDuplicate ? '您已完成過報到囉！' : '報到成功！';
+      document.getElementById('modalTitle').textContent = isDuplicate ? '您已完成報到囉！' : '報到完成！';
       document.getElementById('modalGuestInfo').textContent = `${name} 好，您的桌次為：`;
       document.getElementById('modalTableNum').textContent = table;
       document.getElementById('resultModal').style.display = 'flex';
