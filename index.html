@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>育昇 & 婉逸 婚禮賓客報到</title>
+  <title>育昇 & 婉逸 婚禮報到座位查詢</title>
   <style>
     :root {
       --bg-cream: #F7F3EE;       /* 燕麥奶底色 */
@@ -204,7 +204,7 @@
 
   <!-- 賓客報到介面（直接顯示，無獨立載入等待頁） -->
   <div id="guestView" class="container">
-    <div class="subtitle">✨歡迎來到育昇跟婉逸的婚禮，請完成報到以利查詢座位呦✨</div>
+    <div class="subtitle">✨歡迎來到育昇跟婉逸的婚禮<br>請完成報到以利查詢座位呦✨</div>
 
     <div id="checkinForm">
       <label>1. 請選擇賓客方別</label>
@@ -222,7 +222,7 @@
 
       <div class="count-grid">
         <div>
-          <label>3. 預帶賓客人數</label>
+          <label>3. 賓客人數</label>
           <input type="text" id="expectedCountDisplay" value="-" readonly>
         </div>
         <div>
@@ -310,7 +310,7 @@
 
   <script>
     // ★★★ 請將下方網址替換為您的 Google Apps Script 部署網址 ★★★
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwKz6XISnSjDdk1I-ITMsAuO1FNPTpR_Tj1cImi46kb3f76BRnO43Rgtxaqr--chAL-1Q/exec';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbygFNchkOUybL6G9UB0INxxT9L9T5wZEOPxD8vtIWbd-X4m-XfdpQd6E3cb7NvzzXN5sw/exec';
 
     let allGuests = [];
     let currentSide = '男方';
