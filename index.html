@@ -196,7 +196,7 @@
     </div>
 
     <div id="checkinForm">
-      <label>1. 請選擇賓客方別</label>
+      <label>1. 請選擇賓客別</label>
       <div class="side-selector">
         <button type="button" class="side-btn active" onclick="selectSide('男方', this)">男方賓客</button>
         <button type="button" class="side-btn" onclick="selectSide('女方', this)">女方賓客</button>
@@ -282,7 +282,7 @@
       <h2 id="modalTitle" style="margin: 0; font-size: 1.3rem;">報到成功！</h2>
       <p id="modalGuestInfo" style="color: var(--text-muted); margin: 10px 0 0;">歡迎您的到來</p>
       <div class="table-badge" id="modalTableNum">第 1 桌</div>
-      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">請截圖此畫面，方便入席時查看桌次</p>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">請截圖此畫面，方便入席時查看桌次</br>有拍立得簽到活動，歡迎大家來拍照呦☺
       <button class="submit-btn" onclick="closeModal()">完成</button>
     </div>
   </div>
@@ -405,7 +405,7 @@
         alert('網路連線異常，請再試一次。');
       } finally {
         btn.disabled = false;
-        btn.textContent = '確認報到';
+        btn.textContent = '確認查詢';
       }
     }
 
